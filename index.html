@@ -1,1 +1,577 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Platform Content Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            padding: 0;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover {
+            background: #e0e0e0;
+        }
+        
+        .tab.active {
+            background: white;
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .platform-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .platform-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .platform-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .platform-card.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .platform-card input[type="checkbox"] {
+            width: auto;
+            margin-bottom: 8px;
+        }
+        
+        .platform-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .posts-list {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .post-item {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .post-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .post-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-posted {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .platform-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        
+        .platform-tag {
+            padding: 4px 12px;
+            background: #f0f4ff;
+            color: #667eea;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert.show {
+            display: block;
+            animation: slideDown 0.3s;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Multi-Platform Content Manager</h1>
+            <p>โพสต์เนื้อหาและสินค้าไปหลายแพลตฟอร์มพร้อมกัน</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('create')">✍️ สร้างโพสต์</button>
+            <button class="tab" onclick="showTab('product')">🛍️ เพิ่มสินค้า</button>
+            <button class="tab" onclick="showTab('manage')">📋 จัดการโพสต์</button>
+            <button class="tab" onclick="showTab('stats')">📊 สถิติ</button>
+        </div>
+        
+        <div class="content">
+            <div id="alert" class="alert"></div>
+            
+            <!-- Tab: สร้างโพสต์ -->
+            <div id="tab-create" class="tab-content active">
+                <h2>สร้างโพสต์ใหม่</h2>
+                
+                <div class="form-group">
+                    <label>หัวข้อ</label>
+                    <input type="text" id="post-title" placeholder="ชื่อโพสต์...">
+                </div>
+                
+                <div class="form-group">
+                    <label>เนื้อหา</label>
+                    <textarea id="post-content" placeholder="เขียนเนื้อหาของคุณที่นี่..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>รูปภาพ URL (ถ้ามี)</label>
+                    <input type="url" id="post-image" placeholder="https://example.com/image.jpg">
+                </div>
+                
+                <div class="form-group">
+                    <label>วิดีโอ URL (ถ้ามี)</label>
+                    <input type="url" id="post-video" placeholder="https://example.com/video.mp4">
+                </div>
+                
+                <div class="form-group">
+                    <label>กำหนดเวลาโพสต์</label>
+                    <input type="datetime-local" id="post-schedule">
+                </div>
+                
+                <div class="form-group">
+                    <label>เลือกแพลตฟอร์ม</label>
+                    <div class="platform-selector">
+                        <div class="platform-card" onclick="togglePlatform('facebook')">
+                            <input type="checkbox" id="platform-facebook">
+                            <div class="platform-icon">📘</div>
+                            <div>Facebook</div>
+                        </div>
+                        <div class="platform-card" onclick="togglePlatform('twitter')">
+                            <input type="checkbox" id="platform-twitter">
+                            <div class="platform-icon">𝕏</div>
+                            <div>X (Twitter)</div>
+                        </div>
+                        <div class="platform-card" onclick="togglePlatform('line')">
+                            <input type="checkbox" id="platform-line">
+                            <div class="platform-icon">💬</div>
+                            <div>LINE</div>
+                        </div>
+                        <div class="platform-card" onclick="togglePlatform('tiktok')">
+                            <input type="checkbox" id="platform-tiktok">
+                            <div class="platform-icon">🎵</div>
+                            <div>TikTok</div>
+                        </div>
+                        <div class="platform-card" onclick="togglePlatform('medium')">
+                            <input type="checkbox" id="platform-medium">
+                            <div class="platform-icon">📝</div>
+                            <div>Medium</div>
+                        </div>
+                        <div class="platform-card" onclick="togglePlatform('pantip')">
+                            <input type="checkbox" id="platform-pantip">
+                            <div class="platform-icon">🐱</div>
+                            <div>Pantip</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="createPost()">🚀 สร้างโพสต์</button>
+            </div>
+            
+            <!-- Tab: เพิ่มสินค้า -->
+            <div id="tab-product" class="tab-content">
+                <h2>เพิ่มสินค้าใหม่</h2>
+                
+                <div class="form-group">
+                    <label>SKU</label>
+                    <input type="text" id="product-sku" placeholder="รหัสสินค้า">
+                </div>
+                
+                <div class="form-group">
+                    <label>ชื่อสินค้า</label>
+                    <input type="text" id="product-name" placeholder="ชื่อสินค้า...">
+                </div>
+                
+                <div class="form-group">
+                    <label>รายละเอียด</label>
+                    <textarea id="product-description" placeholder="รายละเอียดสินค้า..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>ราคา (บาท)</label>
+                    <input type="number" id="product-price" placeholder="0.00">
+                </div>
+                
+                <div class="form-group">
+                    <label>จำนวน Stock</label>
+                    <input type="number" id="product-stock" placeholder="0">
+                </div>
+                
+                <div class="form-group">
+                    <label>รูปภาพ URLs (คั่นด้วยเครื่องหมาย ,)</label>
+                    <input type="text" id="product-images" placeholder="url1, url2, url3">
+                </div>
+                
+                <div class="form-group">
+                    <label>เลือกแพลตฟอร์มขาย</label>
+                    <div class="platform-selector">
+                        <div class="platform-card" onclick="toggleSeller('shopee')">
+                            <input type="checkbox" id="seller-shopee">
+                            <div class="platform-icon">🛍️</div>
+                            <div>Shopee</div>
+                        </div>
+                        <div class="platform-card" onclick="toggleSeller('lazada')">
+                            <input type="checkbox" id="seller-lazada">
+                            <div class="platform-icon">🛒</div>
+                            <div>Lazada</div>
+                        </div>
+                        <div class="platform-card" onclick="toggleSeller('tiktok-shop')">
+                            <input type="checkbox" id="seller-tiktok-shop">
+                            <div class="platform-icon">🎵</div>
+                            <div>TikTok Shop</div>
+                        </div>
+                        <div class="platform-card" onclick="toggleSeller('facebook')">
+                            <input type="checkbox" id="seller-facebook">
+                            <div class="platform-icon">📘</div>
+                            <div>FB Marketplace</div>
+                        </div>
+                        <div class="platform-card" onclick="toggleSeller('line')">
+                            <input type="checkbox" id="seller-line">
+                            <div class="platform-icon">💚</div>
+                            <div>LINE Shopping</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="addProduct()">➕ เพิ่มสินค้า</button>
+            </div>
+            
+            <!-- Tab: จัดการโพสต์ -->
+            <div id="tab-manage" class="tab-content">
+                <h2>โพสต์ทั้งหมด</h2>
+                
+                <div class="posts-list" id="posts-list">
+                    <!-- โพสต์จะแสดงที่นี่ -->
+                    <div class="post-item">
+                        <div class="post-header">
+                            <div class="post-title">ตัวอย่างโพสต์</div>
+                            <span class="status-badge status-posted">โพสต์แล้ว</span>
+                        </div>
+                        <p>นี่คือตัวอย่างโพสต์ที่จะแสดงในรายการ</p>
+                        <div class="platform-tags">
+                            <span class="platform-tag">Facebook</span>
+                            <span class="platform-tag">Twitter</span>
+                            <span class="platform-tag">LINE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab: สถิติ -->
+            <div id="tab-stats" class="tab-content">
+                <h2>สถิติการโพสต์</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">127</div>
+                        <div class="stat-label">โพสต์ทั้งหมด</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">89</div>
+                        <div class="stat-label">โพสต์สำเร็จ</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">38</div>
+                        <div class="stat-label">รอโพสต์</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">6</div>
+                        <div class="stat-label">แพลตฟอร์ม</div>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 30px;">แพลตฟอร์มที่ใช้งาน</h3>
+                <div class="platform-selector" style="margin-top: 20px;">
+                    <div class="platform-card selected">
+                        <div class="platform-icon">📘</div>
+                        <div>Facebook</div>
+                        <div style="margin-top: 5px; font-size: 12px;">43 โพสต์</div>
+                    </div>
+                    <div class="platform-card selected">
+                        <div class="platform-icon">𝕏</div>
+                        <div>Twitter</div>
+                        <div style="margin-top: 5px; font-size: 12px;">38 โพสต์</div>
+                    </div>
+                    <div class="platform-card selected">
+                        <div class="platform-icon">💬</div>
+                        <div>LINE</div>
+                        <div style="margin-top: 5px; font-size: 12px;">32 โพสต์</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // แสดง/ซ่อน Tab
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+        
+        // Toggle Platform Selection
+        function togglePlatform(platform) {
+            const checkbox = document.getElementById('platform-' + platform);
+            checkbox.checked = !checkbox.checked;
+            event.currentTarget.classList.toggle('selected');
+        }
+        
+        function toggleSeller(seller) {
+            const checkbox = document.getElementById('seller-' + seller);
+            checkbox.checked = !checkbox.checked;
+            event.currentTarget.classList.toggle('selected');
+        }
+        
+        // สร้างโพสต์
+        function createPost() {
+            const title = document.getElementById('post-title').value;
+            const content = document.getElementById('post-content').value;
+            
+            if (!title || !content) {
+                showAlert('กรุณากรอกข้อมูลให้ครบถ้วน', 'error');
+                return;
+            }
+            
+            // เก็บข้อมูลและส่งไปยัง Google Sheets ผ่าน Apps Script
+            const postData = {
+                title: title,
+                content: content,
+                image: document.getElementById('post-image').value,
+                video: document.getElementById('post-video').value,
+                schedule: document.getElementById('post-schedule').value,
+                platforms: getSelectedPlatforms()
+            };
+            
+            // TODO: เรียก Google Apps Script Web App
+            // google.script.run.createPost(postData);
+            
+            showAlert('สร้างโพสต์สำเร็จ!', 'success');
+            clearForm();
+        }
+        
+        // เพิ่มสินค้า
+        fu
 
